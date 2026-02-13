@@ -1,5 +1,15 @@
-import { array, boolean, Decoder, number, object, string } from 'decoders';
+import { array, boolean, Decoder, nullable, number, object, optional, string } from 'decoders';
 import { Profile, profileDecoder } from './profile';
+
+export interface CoAuthorInfo {
+  username: string;
+  email: string;
+}
+
+export interface LockInfo {
+  username: string;
+  id: number;
+}
 
 export interface Article {
   slug: string;
@@ -12,7 +22,20 @@ export interface Article {
   favorited: boolean;
   favoritesCount: number;
   author: Profile;
+  coAuthors: CoAuthorInfo[];
+  lockedBy: LockInfo | null;
+  lockedAt: string | null;
 }
+
+const coAuthorDecoder = object({
+  username: string,
+  email: string,
+});
+
+const lockInfoDecoder = object({
+  username: string,
+  id: number,
+});
 
 export const articleDecoder: Decoder<Article> = object({
   slug: string,
@@ -25,7 +48,15 @@ export const articleDecoder: Decoder<Article> = object({
   favorited: boolean,
   favoritesCount: number,
   author: profileDecoder,
-});
+  coAuthors: optional(array(coAuthorDecoder)),
+  lockedBy: optional(nullable(lockInfoDecoder)),
+  lockedAt: optional(nullable(string)),
+}).transform((a) => ({
+  ...a,
+  coAuthors: a.coAuthors ?? [],
+  lockedBy: a.lockedBy ?? null,
+  lockedAt: a.lockedAt ?? null,
+}));
 
 export interface MultipleArticles {
   articles: Article[];
@@ -42,6 +73,7 @@ export interface ArticleForEditor {
   description: string;
   body: string;
   tagList: string[];
+  coAuthors: string[];
 }
 
 export interface ArticlesFilters {

@@ -17,6 +17,7 @@
   },
   "private": true,
   "devDependencies": {
+    "@types/node": "^25.2.3",
     "@types/prompts": "^2.4.9",
     "@typescript-eslint/eslint-plugin": "8.24.0",
     "@typescript-eslint/parser": "8.24.0",

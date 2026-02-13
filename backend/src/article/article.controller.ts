@@ -64,7 +64,48 @@ export class ArticleController {
     return this.articleService.delete(params.slug);
   }
 
-  @ApiOperation({ summary: 'Create comment' })
+  // ─── Lock endpoints ───
+
+  @ApiOperation({ summary: 'Lock article for editing' })
+  @ApiResponse({ status: 200, description: 'Article locked successfully.' })
+  @ApiResponse({ status: 409, description: 'Article is already locked.' })
+  @Post(':slug/lock')
+  async lockArticle(@User('id') userId: number, @Param('slug') slug: string) {
+    return this.articleService.lockArticle(+userId, slug);
+  }
+
+  @ApiOperation({ summary: 'Release article lock' })
+  @ApiResponse({ status: 200, description: 'Lock released.' })
+  @Delete(':slug/lock')
+  async unlockArticle(@User('id') userId: number, @Param('slug') slug: string) {
+    return this.articleService.releaseLock(+userId, slug);
+  }
+
+  @ApiOperation({ summary: 'Heartbeat to keep lock alive' })
+  @ApiResponse({ status: 200, description: 'Lock renewed.' })
+  @ApiResponse({ status: 409, description: 'Lock lost.' })
+  @Post(':slug/heartbeat')
+  async heartbeat(@User('id') userId: number, @Param('slug') slug: string) {
+    return this.articleService.heartbeat(+userId, slug);
+  }
+
+  @ApiOperation({ summary: 'Force unlock article (original author only)' })
+  @ApiResponse({ status: 200, description: 'Article forcibly unlocked.' })
+  @ApiResponse({ status: 403, description: 'Only original author can force unlock.' })
+  @Post(':slug/force-unlock')
+  async forceUnlockArticle(@User('id') userId: number, @Param('slug') slug: string) {
+    return this.articleService.forceUnlockArticle(+userId, slug);
+  }
+
+  @ApiOperation({ summary: 'Get article lock status' })
+  @ApiResponse({ status: 200, description: 'Lock status.' })
+  @Get(':slug/lock-status')
+  async getLockStatus(@Param('slug') slug: string) {
+    return this.articleService.getLockStatus(slug);
+  }
+
+  // ─── Comment endpoints ───
+
   @ApiResponse({ status: 201, description: 'The comment has been successfully created.' })
   @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Post(':slug/comments')

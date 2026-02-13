@@ -26,6 +26,11 @@ export class ArticleModule implements NestModule {
         { path: 'articles/:slug/comments/:id', method: RequestMethod.DELETE },
         { path: 'articles/:slug/favorite', method: RequestMethod.POST },
         { path: 'articles/:slug/favorite', method: RequestMethod.DELETE },
+        // Lock endpoints
+        { path: 'articles/:slug/lock', method: RequestMethod.POST },
+        { path: 'articles/:slug/lock', method: RequestMethod.DELETE },
+        { path: 'articles/:slug/heartbeat', method: RequestMethod.POST },
+        { path: 'articles/:slug/force-unlock', method: RequestMethod.POST },
       );
   }
 }

@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { ArticleForEditor } from '../../types/article';
+import { ArticleForEditor, CoAuthorInfo } from '../../types/article';
 import * as R from 'ramda';
 import { GenericErrors } from '../../types/error';
 
@@ -9,14 +9,20 @@ export interface EditorState {
   submitting: boolean;
   errors: GenericErrors;
   loading: boolean;
+  availableUsers: CoAuthorInfo[];
+  originalAuthor: string | null;
+  isOriginalAuthor: boolean;
 }
 
 const initialState: EditorState = {
-  article: { title: '', body: '', tagList: [], description: '' },
+  article: { title: '', body: '', tagList: [], description: '', coAuthors: [] },
   tag: '',
   submitting: false,
   errors: {},
   loading: true,
+  availableUsers: [],
+  originalAuthor: null,
+  isOriginalAuthor: false,
 };
 
 const slice = createSlice({
@@ -33,8 +39,8 @@ const slice = createSlice({
         return;
       }
 
-      if (name !== 'tagList') {
-        state.article[name] = value;
+      if (name !== 'tagList' && name !== 'coAuthors') {
+        (state.article as any)[name] = value;
       }
     },
     updateErrors: (state, { payload: errors }: PayloadAction<GenericErrors>) => {
@@ -57,10 +63,40 @@ const slice = createSlice({
       state.article = article;
       state.loading = false;
     },
+    setAvailableUsers: (state, { payload: users }: PayloadAction<CoAuthorInfo[]>) => {
+      state.availableUsers = users;
+    },
+    setOriginalAuthor: (state, { payload }: PayloadAction<{ username: string; isOriginalAuthor: boolean }>) => {
+      state.originalAuthor = payload.username;
+      state.isOriginalAuthor = payload.isOriginalAuthor;
+    },
+    updateCoAuthors: (state, { payload: coAuthors }: PayloadAction<string[]>) => {
+      state.article.coAuthors = coAuthors;
+    },
+    addCoAuthor: (state, { payload: email }: PayloadAction<string>) => {
+      if (!state.article.coAuthors.includes(email)) {
+        state.article.coAuthors.push(email);
+      }
+    },
+    removeCoAuthor: (state, { payload: email }: PayloadAction<string>) => {
+      state.article.coAuthors = state.article.coAuthors.filter((e) => e !== email);
+    },
   },
 });
 
-export const { initializeEditor, updateField, startSubmitting, addTag, removeTag, updateErrors, loadArticle } =
-  slice.actions;
+export const {
+  initializeEditor,
+  updateField,
+  startSubmitting,
+  addTag,
+  removeTag,
+  updateErrors,
+  loadArticle,
+  setAvailableUsers,
+  setOriginalAuthor,
+  updateCoAuthors,
+  addCoAuthor,
+  removeCoAuthor,
+} = slice.actions;
 
 export default slice.reducer;

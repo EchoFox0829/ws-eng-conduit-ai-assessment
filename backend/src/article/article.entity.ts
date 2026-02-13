@@ -3,6 +3,7 @@ import {
   Collection,
   Entity,
   EntityDTO,
+  ManyToMany,
   ManyToOne,
   OneToMany,
   PrimaryKey,
@@ -49,6 +50,20 @@ export class Article {
   @Property({ type: 'number', fieldName: 'favorites_count' })
   favoritesCount = 0;
 
+  @ManyToMany(() => User, undefined, {
+    owner: true,
+    pivotTable: 'article_co_authors',
+    joinColumn: 'article_id',
+    inverseJoinColumn: 'user_id',
+  })
+  coAuthors = new Collection<User>(this);
+
+  @ManyToOne(() => User, { fieldName: 'locked_by', nullable: true })
+  lockedBy?: User | null;
+
+  @Property({ type: 'date', fieldName: 'locked_at', nullable: true })
+  lockedAt?: Date | null;
+
   constructor(author: User, title: string, description: string, body: string) {
     this.author = author;
     this.title = title;
@@ -62,10 +77,27 @@ export class Article {
     o.favorited = user && user.favorites.isInitialized() ? user.favorites.contains(this) : false;
     o.author = this.author.toJSON(user);
 
+    // Co-authors
+    o.coAuthors =
+      this.coAuthors && this.coAuthors.isInitialized()
+        ? this.coAuthors.getItems().map((u) => ({ username: u.username, email: u.email }))
+        : [];
+
+    // Lock info
+    if (this.lockedBy && wrap(this.lockedBy).isInitialized()) {
+      o.lockedBy = { username: this.lockedBy.username, id: this.lockedBy.id };
+    } else {
+      o.lockedBy = null;
+    }
+    o.lockedAt = this.lockedAt ? this.lockedAt.toISOString() : null;
+
     return o;
   }
 }
 
-export interface ArticleDTO extends EntityDTO<Article> {
+export interface ArticleDTO extends Omit<EntityDTO<Article>, 'coAuthors' | 'lockedBy' | 'lockedAt'> {
   favorited?: boolean;
+  coAuthors?: { username: string; email: string }[];
+  lockedBy?: { username: string; id: number } | null;
+  lockedAt?: string | null;
 }

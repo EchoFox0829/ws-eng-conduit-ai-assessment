@@ -7,6 +7,7 @@ import {
   articleDecoder,
   ArticleForEditor,
   ArticlesFilters,
+  CoAuthorInfo,
   FeedFilters,
   MultipleArticles,
   multipleArticlesDecoder,
@@ -140,4 +141,39 @@ export async function createComment(slug: string, body: string): Promise<Comment
 
 export async function deleteArticle(slug: string): Promise<void> {
   await axios.delete(`articles/${slug}`);
+}
+
+// ─── Co-author & Lock APIs ───
+
+export async function getAllUsers(): Promise<CoAuthorInfo[]> {
+  const { data } = await axios.get('users');
+  return (data.users || []).map((u: any) => ({ username: u.username, email: u.email }));
+}
+
+export async function lockArticle(slug: string): Promise<{ locked: boolean; lockedBy?: { username: string; id: number } }> {
+  const { data } = await axios.post(`articles/${slug}/lock`);
+  return data;
+}
+
+export async function unlockArticle(slug: string): Promise<void> {
+  await axios.delete(`articles/${slug}/lock`);
+}
+
+export async function heartbeatArticle(slug: string): Promise<{ locked: boolean }> {
+  const { data } = await axios.post(`articles/${slug}/heartbeat`);
+  return data;
+}
+
+export async function forceUnlockArticle(
+  slug: string,
+): Promise<{ locked: boolean; lockedBy: { username: string; id: number }; previousLockedBy: { username: string; id: number } | null }> {
+  const { data } = await axios.post(`articles/${slug}/force-unlock`);
+  return data;
+}
+
+export async function getLockStatus(
+  slug: string,
+): Promise<{ locked: boolean; lockedBy: { username: string; id: number } | null; lockedAt: string | null }> {
+  const { data } = await axios.get(`articles/${slug}/lock-status`);
+  return data;
 }

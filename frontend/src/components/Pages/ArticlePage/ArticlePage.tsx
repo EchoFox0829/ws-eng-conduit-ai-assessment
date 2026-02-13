@@ -108,12 +108,18 @@ function ArticleMeta({
   metaSection: MetaSectionState;
   user: User | null;
 }) {
+  const isOwner = user && user.username === article.author.username;
+  const isCoAuthor =
+    user && article.coAuthors && article.coAuthors.some((ca) => ca.email === user.email);
+
   return (
     <div className='article-meta'>
       <ArticleAuthorInfo article={article} />
 
-      {user && user.username === article.author.username ? (
+      {isOwner ? (
         <OwnerArticleMetaActions article={article} deletingArticle={deletingArticle} />
+      ) : isCoAuthor ? (
+        <CoAuthorArticleMetaActions article={article} />
       ) : (
         <NonOwnerArticleMetaActions
           article={article}
@@ -241,6 +247,17 @@ function OwnerArticleMetaActions({
       >
         <i className='ion-heart'></i>
         &nbsp; Delete Article
+      </button>
+    </Fragment>
+  );
+}
+
+function CoAuthorArticleMetaActions({ article: { slug } }: { article: Article }) {
+  return (
+    <Fragment>
+      <button className='btn btn-outline-secondary btn-sm' onClick={() => redirect(`editor/${slug}`)}>
+        <i className='ion-edit'></i>
+        &nbsp; Edit Article (Co-Author)
       </button>
     </Fragment>
   );

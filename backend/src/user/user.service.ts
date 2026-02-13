@@ -115,9 +115,9 @@ export class UserService {
     return { user: userRO };
   }
 
-  async findAllWithPagination(query: Record<string, string>): Promise<{ users: UserDTO[]; usersCount: number }> {
+  async findAllWithPagination(query: Record<string, string>): Promise<{ users: any[]; usersCount: number }> {
     const qb = this.userRepository.createQueryBuilder('u');
-    
+
     qb.orderBy({ id: 'DESC' });
     const usersCount = await qb.clone().count('id', true).execute('get');
 
@@ -130,6 +130,12 @@ export class UserService {
     }
 
     const users = await qb.getResult();
-    return { users: users.map((user) => user.toJSON()), usersCount: usersCount.count };
+    return {
+      users: users.map((user) => ({
+        ...user.toJSON(),
+        email: user.email,
+      })),
+      usersCount: usersCount.count,
+    };
   }
 }
